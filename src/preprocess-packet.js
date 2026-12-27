@@ -21,6 +21,12 @@ export function preprocessPacket (text) {
   // remove html anchor tags
   text = text.replace(/<a\s+[^>]*=[^>]*>/gi, '').replace(/<\/a>/gi, '');
 
+  // flatten html tables, which otherwise hide the question number at the start of a line
+  text = text
+    .replace(/<\/t[dh]><t[dh]\b[^>]*>/gi, ' ')
+    .replace(/<\/tr><tr\b[^>]*>/gi, '\n')
+    .replace(/<\/?(table|thead|tbody|tr|td|th)\b[^>]*>/gi, '');
+
   text = text
     .replace(/\u00a0/g, ' ')
     .replace(/ {\/bu}/g, '{/bu} ')
