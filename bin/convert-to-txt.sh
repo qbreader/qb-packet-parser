@@ -25,3 +25,5 @@ for filename in p-$TYPE/*.$TYPE; do
     esac
 done
 echo "Parsed ${counter} ${TYPE}s."
+
+echo "Consider asking an agent to \"fix up the packets\" before parsing."
