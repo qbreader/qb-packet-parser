@@ -68,11 +68,11 @@ export function preprocessPacket (text) {
   text = text.replace(/\{(\w+)\}\{\/\1\}/g, '');
   text = text.replace(/\{\/(\w+)\}\{\1\}/g, '');
 
-  // Add missing spaces around pronunciation guides and after bolded answers, leaving notation like f(x) alone
+  // Add missing spaces around pronunciation guides and after bolded answers
   text = text
-    .replace(/([^\s[("“‘/}](?:\{\/\w+\})*)(?=\(“)/g, '$1 ')
-    .replace(/([^\s[("“‘/}](?:\{\/\w+\})*\{\/b\})(?=\((?!\*|e?s\)))/g, '$1 ')
-    .replace(/(\(“[^()\n]*”\)(?:\{\/\w+\})*)(?=(?:\{\w+\})*[\p{L}\p{N}([])/gu, '$1 ');
+    .replace(/(?<=[^\s([}](\{\/\w+\})*)(?=\(“)/g, ' ')
+    .replace(/\S\{\/b\}(?=\((?!\*|e?s\)))/g, '$& ')
+    .replace(/”\)(\{\/\w+\})*(?=(\{\w+\})*[\p{L}\d([])/gu, '$& ');
 
   // Handle HTML formatting at the start of the string
   text = text.replace(/^\{(\w+)\}(\d{1,2}|TB|X)\./gim, '1. {$1}');
