@@ -14,7 +14,8 @@ Load the Parser class directly from `dist/main.browser.mjs` like so:
 
 ```js
 import Parser from "https://cdn.jsdelivr.net/npm/qb-packet-parser/dist/main.browser.mjs";
-const parser = new Parser({ hasCategoryTags: true, hasQuestionNumbers: true });
+// hasCategoryTags and hasQuestionNumbers are detected from the packet unless passed
+const parser = new Parser();
 // file-input is a <input type="file" id="file-input>
 const file = document.getElementById('file-input').files[0];
 const arrayBuffer = await file.arrayBuffer();

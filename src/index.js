@@ -1,4 +1,5 @@
 import { classifyText, classifyQuestion } from './classifier/index.js';
+import detectPacketFormat from './detect-packet-format.js';
 import parseBonusTags from './parse-bonus-tags.js';
 import parseCategoryTag from './parse-category-tag.js';
 import { preprocessPacket } from './preprocess-packet.js';
@@ -32,7 +33,8 @@ export default class Parser {
     noQuestionUnderlining = false,
     spacePowermarks = false,
     verbose = true
-  }) {
+  } = {}) {
+    this.options = { hasCategoryTags, hasQuestionNumbers };
     this.hasCategoryTags = hasCategoryTags;
     this.hasQuestionNumbers = hasQuestionNumbers;
 
@@ -65,7 +67,7 @@ export default class Parser {
     this.constantCategory = constantSubcategory ? SUBCATEGORY_TO_CATEGORY[constantSubcategory] : constantCategory;
     this.constantAlternateSubcategory = constantAlternateSubcategory;
 
-    if (!this.hasCategoryTags && this.constantSubcategory !== '') {
+    if (hasCategoryTags === false && this.constantSubcategory !== '') {
       this.warn(`Using fixed category ${this.constantCategory} and subcategory ${this.constantSubcategory}`);
     }
 
@@ -163,7 +165,7 @@ export default class Parser {
       this.warn(`Tossup ${this.tossupIndex} answer may contain the next question`);
       this.tossupIndex += 1;
       if (!this.hasCategoryTags) {
-        console.log(`\n${answerRaw}\n`);
+        console.warn(`\n${answerRaw}\n`);
       }
     }
 
@@ -265,7 +267,7 @@ export default class Parser {
       this.warn(`Bonus ${this.bonusIndex} leadin may contain the answer to the first part`);
       this.bonusIndex += 1;
       if (!this.hasQuestionNumbers) {
-        console.log(`\n${leadinRaw}\n`);
+        console.warn(`\n${leadinRaw}\n`);
       }
     }
 
@@ -309,7 +311,7 @@ export default class Parser {
     if (partsRaw.length < this.bonusLength && values.reduce((a, b) => a + b, 0) !== 30) {
       this.warn(`Bonus ${this.bonusIndex} has fewer than ${this.bonusLength} parts`);
       if (!this.hasQuestionNumbers) {
-        console.log(`\n${text.slice(3)}\n`);
+        console.warn(`\n${text.slice(3)}\n`);
       }
     }
 
@@ -319,7 +321,7 @@ export default class Parser {
 
     if (answersSanitized[answersSanitized.length - 1].toLowerCase().includes('answer:')) {
       this.warn(`Bonus ${this.bonusIndex} answer may contain the next tossup`);
-      console.log(`\n${answersSanitized[answersSanitized.length - 1]}\n`);
+      console.warn(`\n${answersSanitized[answersSanitized.length - 1]}\n`);
     }
 
     if (this.buzzpoints) {
@@ -498,6 +500,18 @@ export default class Parser {
     }
 
     text = preprocessPacket(text);
+
+    const detected = detectPacketFormat(text);
+    this.hasCategoryTags = this.options.hasCategoryTags ?? detected.hasCategoryTags;
+    this.hasQuestionNumbers = this.options.hasQuestionNumbers ?? detected.hasQuestionNumbers;
+    this.regex = new Regex(this.hasCategoryTags, this.hasQuestionNumbers);
+
+    if (this.options.hasCategoryTags === undefined && !this.hasCategoryTags) {
+      this.warn('No category tags detected, so categories will be auto-classified');
+    }
+    if (this.options.hasQuestionNumbers === undefined && !this.hasQuestionNumbers) {
+      this.warn('No question numbers detected - check that no questions are missing');
+    }
 
     const questions = text.match(this.regex.QUESTION) || [];
 
