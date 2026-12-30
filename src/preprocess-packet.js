@@ -68,6 +68,16 @@ export function preprocessPacket (text) {
   text = text.replace(/\{(\w+)\}\{\/\1\}/g, '');
   text = text.replace(/\{\/(\w+)\}\{\1\}/g, '');
 
+  // Add missing spaces around pronunciation guides
+  text = text
+    // lied{/i}(“leed”) -> lied{/i} (“leed”)
+    .replace(/(?<=[^\s([}](\{\/\w+\})*)(?=\(["“])/g, ' ')
+    // (“nerd”){b}proteins -> (“nerd”) {b}proteins
+    .replace(/["”]\)(\{\/\w+\})*(?=(\{\w+\})*[\p{L}\d([])/gu, '$& ');
+
+  // Add missing spaces after bolded answers: Mahler{/b}(The -> Mahler{/b} (The
+  text = text.replace(/\S\{\/b\}(?=\((?!\*|e?s\)))/g, '$& ');
+
   // Handle HTML formatting at the start of the string
   text = text.replace(/^\{(\w+)\}(\d{1,2}|TB|X)\./gim, '1. {$1}');
   text = text.replace(/^\{(\w+)\}ANSWER(:?)/gim, 'ANSWER$2{$1}');
