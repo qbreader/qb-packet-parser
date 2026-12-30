@@ -70,10 +70,12 @@ export function preprocessPacket (text) {
 
   // Add missing spaces around pronunciation guides
   text = text
+    // lied{/i}(“leed”) -> lied{/i} (“leed”)
     .replace(/(?<=[^\s([}](\{\/\w+\})*)(?=\(“)/g, ' ')
+    // (“nerd”){b}proteins -> (“nerd”) {b}proteins
     .replace(/”\)(\{\/\w+\})*(?=(\{\w+\})*[\p{L}\d([])/gu, '$& ');
 
-  // Add missing spaces after bolded answers
+  // Add missing spaces after bolded answers: Mahler{/b}(The -> Mahler{/b} (The
   text = text.replace(/\S\{\/b\}(?=\((?!\*|e?s\)))/g, '$& ');
 
   // Handle HTML formatting at the start of the string
