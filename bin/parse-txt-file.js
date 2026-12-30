@@ -24,15 +24,13 @@ const CONSTANT_ALTERNATE_SUBCATEGORY_LIST = [...ALTERNATE_SUBCATEGORY_LIST, ...S
 const PARSER_OPTIONS = {
   hasCategoryTags: {
     alias: 'c',
-    describe: 'Whether the packet contains category tags',
-    type: 'boolean',
-    default: true
+    describe: 'Whether the packet contains category tags. Detected from the packet if not passed',
+    type: 'boolean'
   },
   hasQuestionNumbers: {
     alias: 'n',
-    describe: 'Whether the packet contains question numbers',
-    type: 'boolean',
-    default: true
+    describe: 'Whether the packet contains question numbers. Detected from the packet if not passed',
+    type: 'boolean'
   },
   alwaysClassify: {
     alias: 'a',
